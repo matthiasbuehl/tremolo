@@ -27,7 +27,8 @@ public:
 
     for (int frameIndex = 0; frameIndex < numSamples; ++frameIndex) {
       // TODO: generate the LFO value
-      auto lfo_value = activeLfo->processSample(0.0f);
+      auto lfo_value =
+          lfos[juce::toUnderlyingType(activeLfoWaveForm)].processSample(0.0f);
 
       // TODO: calculate the modulation value
       constexpr auto modulation_depth = 0.4f;
@@ -53,7 +54,7 @@ public:
     size_t i = juce::toUnderlyingType(wf);
     jassert(i < lfos.size());
 
-    nextLfo.store(&lfos[i], std::memory_order_relaxed);
+    nextLfoWaveForm = wf;
   }
 
   void reset() noexcept {
@@ -74,13 +75,12 @@ private:
                [](auto phase) { return std::sin(phase); }},
            juce::dsp::Oscillator<float>{triangle}};
 
-  juce::dsp::Oscillator<float>* activeLfo{&lfos[1]};
-  std::atomic<juce::dsp::Oscillator<float>*> nextLfo{activeLfo};
+  LfoWaveForm activeLfoWaveForm = LfoWaveForm::sine;
+  LfoWaveForm nextLfoWaveForm = activeLfoWaveForm;
 
   void updateLfo() {
-    auto nl = nextLfo.load(std::memory_order_relaxed);
-    if (nl != activeLfo) {
-      activeLfo = nl;
+    if (activeLfoWaveForm != nextLfoWaveForm) {
+      activeLfoWaveForm = nextLfoWaveForm;
     }
   }
 };
