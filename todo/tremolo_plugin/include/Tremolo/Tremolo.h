@@ -3,7 +3,7 @@
 namespace tremolo {
 class Tremolo {
 public:
-  enum class LfoWaveForm : size_t { sine = 0, triangle, count };
+  enum class LfoWaveform : size_t { sine = 0, triangle, count };
 
   Tremolo() {}
 
@@ -16,6 +16,9 @@ public:
       l.prepare(spec);
       l.setFrequency(5.0f, true);
     }
+
+    blendFactor.reset(sampleRate, 0.5f);
+    blendFactor.setCurrentAndTargetValue(0.0f);
   }
 
   void process(juce::AudioBuffer<float>& buffer) noexcept {
@@ -27,11 +30,9 @@ public:
 
     for (int frameIndex = 0; frameIndex < numSamples; ++frameIndex) {
       // TODO: generate the LFO value
-      auto lfo_value =
-          lfos[juce::toUnderlyingType(activeLfoWaveForm)].processSample(0.0f);
+      float lfo_value = getNextLfoValue();
 
       // TODO: calculate the modulation value
-      constexpr auto modulation_depth = 0.4f;
       auto unipolar_lfo = (lfo_value + 1) * 0.5f;
       auto modulation_value = 1.0f - modulation_depth * (1 - unipolar_lfo);
 
@@ -50,7 +51,7 @@ public:
     }
   }
 
-  void setNextLfo(LfoWaveForm wf) {
+  void setLfoWaveform(LfoWaveform wf) {
     size_t i = juce::toUnderlyingType(wf);
     jassert(i < lfos.size());
 
@@ -61,27 +62,56 @@ public:
     for (auto& l : lfos) {
       l.reset();
     }
+
+    blendFactor.setCurrentAndTargetValue(0.0f);
   }
 
 private:
-  static float triangle(float phase) {
-    float phiOverTwoPi = phase / (juce::MathConstants<float>::pi * 2);
-    return 4.f * std::abs(phiOverTwoPi - std::floor(phiOverTwoPi + 0.5f)) - 1.f;
-  }
+  static constexpr float modulation_depth = 0.4f;
+
+  juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> blendFactor{
+      0.f};
 
   std::array<juce::dsp::Oscillator<float>,
-             juce::toUnderlyingType(LfoWaveForm::count)>
+             juce::toUnderlyingType(LfoWaveform::count)>
       lfos{juce::dsp::Oscillator<float>{
                [](auto phase) { return std::sin(phase); }},
            juce::dsp::Oscillator<float>{triangle}};
 
-  LfoWaveForm activeLfoWaveForm = LfoWaveForm::sine;
-  LfoWaveForm nextLfoWaveForm = activeLfoWaveForm;
+  LfoWaveform activeLfoWaveForm = LfoWaveform::sine;
+  LfoWaveform nextLfoWaveForm = activeLfoWaveForm;
+
+  static float triangle(float phase) {
+    float phiOverTwoPi = (phase + juce::MathConstants<float>::pi) /
+                         (juce::MathConstants<float>::pi * 2);
+    return 4.f * std::abs(phiOverTwoPi - std::floor(phiOverTwoPi + 0.5f)) - 1.f;
+  }
 
   void updateLfo() {
-    if (activeLfoWaveForm != nextLfoWaveForm) {
-      activeLfoWaveForm = nextLfoWaveForm;
+    if (activeLfoWaveForm != nextLfoWaveForm && !blendFactor.isSmoothing()) {
+      blendFactor.setCurrentAndTargetValue(0.0f);
+      blendFactor.setTargetValue(1.0f);
     }
+  }
+
+  float getNextLfoValue() {
+    float activeLfoValue =
+        lfos[juce::toUnderlyingType(activeLfoWaveForm)].processSample(0.0f);
+
+    if (activeLfoWaveForm == nextLfoWaveForm) {
+      return activeLfoValue;
+    }
+
+    float nextLfoValue =
+        lfos[juce::toUnderlyingType(nextLfoWaveForm)].processSample(0.0f);
+
+    if (!blendFactor.isSmoothing()) {
+      activeLfoWaveForm = nextLfoWaveForm;
+      return nextLfoValue;
+    }
+
+    float bf = blendFactor.getNextValue();
+    return nextLfoValue * bf + activeLfoValue * (1 - bf);
   }
 };
 }  // namespace tremolo
