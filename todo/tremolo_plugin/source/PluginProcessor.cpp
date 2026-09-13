@@ -103,6 +103,7 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   }
 
   // TODO: update parameters
+  tremolo.setParameters(params);
   // TODO: check for bypass
 
   // apply tremolo

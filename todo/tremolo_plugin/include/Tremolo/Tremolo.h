@@ -51,6 +51,12 @@ public:
     }
   }
 
+  void setParameters(Parameters& params) {
+    for (auto& l : lfos) {
+      l.setFrequency(params.frequency->get());
+    }
+  }
+
   void setLfoWaveform(LfoWaveform wf) {
     size_t i = juce::toUnderlyingType(wf);
     jassert(i < lfos.size());
