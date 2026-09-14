@@ -53,7 +53,7 @@ public:
 
   void setParameters(Parameters& params) {
     for (auto& l : lfos) {
-      l.setFrequency(params.frequency->get());
+      l.setFrequency(params.rate.get());
     }
   }
 
