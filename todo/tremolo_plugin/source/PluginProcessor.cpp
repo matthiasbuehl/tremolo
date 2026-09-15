@@ -104,7 +104,11 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
   // TODO: update parameters
   tremolo.setParameters(params);
+
   // TODO: check for bypass
+  if (params.bypass) {
+    return;
+  }
 
   // apply tremolo
   tremolo.process(buffer);
@@ -138,6 +142,12 @@ void PluginProcessor::setStateInformation(const void* data, int sizeInBytes) {
 
   // TODO: implement state deserialization from JSON
 }
+
+juce::AudioProcessorParameter* PluginProcessor::getBypassParameter()
+    const noexcept {
+  return &params.bypass;
+}
+
 }  // namespace tremolo
 
 // This creates new instances of the plugin.
