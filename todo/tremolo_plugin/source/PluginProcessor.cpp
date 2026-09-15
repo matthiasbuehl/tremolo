@@ -108,6 +108,8 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
   // apply tremolo
   tremolo.process(buffer);
+
+  buffer.applyGain(juce::Decibels::decibelsToGain(params.gain.get()));
 }
 
 bool PluginProcessor::hasEditor() const {

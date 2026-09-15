@@ -17,11 +17,23 @@ juce::AudioParameterFloat& makeRateParameter(juce::AudioProcessor& processor) {
 
   return addParameterToProcessor(processor, std::move(p));
 }
+
+juce::AudioParameterFloat& makeGainParameter(juce::AudioProcessor& processor) {
+  return addParameterToProcessor(
+      processor, std::make_unique<juce::AudioParameterFloat>(
+                     juce::ParameterID{"gain", 2}, "Gain",
+                     juce::NormalisableRange<float>{-5.0f, 5.0f, 0.01f}, 0.f,
+                     juce::AudioParameterFloatAttributes{}.withLabel("db"))
+
+  );
+}
+
 }  // namespace
 Parameters::Parameters(juce::AudioProcessor& processor)
     :  // TODO: create parameters
        // TODO: retrieve references to parameters
        // TODO: add parameters to the processor
-      rate{makeRateParameter(processor)} {}
+      rate{makeRateParameter(processor)},
+      gain{makeGainParameter(processor)} {}
 
 }  // namespace tremolo
