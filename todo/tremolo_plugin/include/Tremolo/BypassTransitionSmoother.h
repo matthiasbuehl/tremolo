@@ -12,12 +12,14 @@ public:
                       static_cast<int>(spec.maximumBlockSize));
 
     dryGain.reset(sampleRate, crossFadeLengthSeconds);
-    wetGain.reset(sampleRate, crossFadeLengthSeconds);
 
     reset();
   }
 
   void setDryBuffer(juce::AudioBuffer<float>& buffer) {
+    if (!isBypassOn && !isSmoothing())
+      return;
+
     // buffer before tremolo processing
     for (int channel = 0; channel < buffer.getNumChannels(); ++channel) {
       dryBuffer.copyFrom(channel, 0, buffer, channel, 0,
@@ -25,34 +27,21 @@ public:
     }
   }
 
-  bool isSmoothing() { return dryGain.isSmoothing() || wetGain.isSmoothing(); }
-
-  // bool skipSmoothing() { return !isTransitioning(); }
+  bool isSmoothing() { return dryGain.isSmoothing(); }
 
   void setBypass(bool bypass = false) {
-    isBypassOn = bypass;
-
-    if (!isBypassOn && !isSmoothing())
+    if (bypass == isBypassOn)
       return;
 
-    if (isBypassOn) {
-      dryGain.setTargetValue(1.0);
-      wetGain.setTargetValue(0.0);
+    isBypassOn = bypass;
 
-      double duration =
-          (1.0 - dryGain.getCurrentValue()) * crossFadeLengthSeconds;
-      dryGain.reset(sampleRate, duration);
-    } else {
-      if (wetGain.getCurrentValue() == 1.0)
-        return;
+    float currentDryGain = dryGain.getCurrentValue();
+    float target = isBypassOn ? 1.0 : 0.0;
+    double duration = abs(target - currentDryGain) * crossFadeLengthSeconds;
 
-      dryGain.setTargetValue(0.0);
-      wetGain.setTargetValue(1.0);
-
-      double duration =
-          (1.0 - wetGain.getCurrentValue()) * crossFadeLengthSeconds;
-      dryGain.reset(sampleRate, duration);
-    }
+    dryGain.reset(sampleRate, duration);
+    dryGain.setCurrentAndTargetValue(currentDryGain);
+    dryGain.setTargetValue(target);
   }
 
   void mixinWithDryBuffer(juce::AudioBuffer<float>& wetBuffer) {
@@ -66,8 +55,8 @@ public:
     jassert(numSamples <= dryBuffer.getNumSamples());
 
     for (int sample = 0; sample < wetBuffer.getNumSamples(); ++sample) {
-      float wetGainVal = wetGain.getNextValue();
       float dryGainVal = dryGain.getNextValue();
+      float wetGainVal = 1 - dryGainVal;
 
       for (int channel = 0; channel < wetBuffer.getNumChannels(); ++channel) {
         float* wet = wetBuffer.getWritePointer(channel);
@@ -81,13 +70,11 @@ public:
     dryBuffer.clear();
 
     dryGain.setCurrentAndTargetValue(isBypassOn ? 1.0 : 0.0);
-    wetGain.setCurrentAndTargetValue(isBypassOn ? 0.0 : 1.0);
   }
 
 private:
   juce::AudioBuffer<float> dryBuffer{};
   juce::LinearSmoothedValue<float> dryGain{0.f};
-  juce::LinearSmoothedValue<float> wetGain{1.f};
 
   double sampleRate{0.0};
   double crossFadeLengthSeconds{0.0};

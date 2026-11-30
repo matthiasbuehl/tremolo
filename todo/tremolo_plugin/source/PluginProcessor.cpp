@@ -113,6 +113,8 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
   bool bypassOn = params.bypass.get();
 
+  bypassTransitionSmoother.setBypass(bypassOn);
+
   // TODO: check for bypass
   if (bypassOn && !bypassTransitionSmoother.isSmoothing()) {
     // we want to bypass and we are done smoothing. nothing to do.
@@ -123,8 +125,9 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
   // apply tremolo
   tremolo.process(buffer);
-
   buffer.applyGain(juce::Decibels::decibelsToGain(params.gain.get()));
+
+  bypassTransitionSmoother.mixinWithDryBuffer(buffer);
 }
 
 bool PluginProcessor::hasEditor() const {
