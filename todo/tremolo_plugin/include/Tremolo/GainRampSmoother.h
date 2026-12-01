@@ -1,7 +1,7 @@
 #pragma once
 
 namespace tremolo {
-class GainSmoother {
+class GainRampSmoother {
 public:
   void reset(float gainDb) {
     float gain = dbToGain(gainDb);
