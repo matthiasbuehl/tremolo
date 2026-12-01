@@ -41,6 +41,7 @@ private:
   Tremolo tremolo;
   Parameters params{*this};
   BypassTransitionSmoother bypassTransitionSmoother{};
+  GainSmoother gainSmoother{};
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

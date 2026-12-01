@@ -61,6 +61,7 @@ void PluginProcessor::prepareToPlay(double sampleRate,
       .maximumBlockSize = static_cast<uint32_t>(expectedMaxFramesPerBlock),
       .numChannels = static_cast<uint32_t>(juce::jmax(
           getTotalNumInputChannels(), getTotalNumOutputChannels()))});
+  gainSmoother.reset(params.gain);
 }
 
 void PluginProcessor::releaseResources() {
@@ -125,7 +126,10 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
   // apply tremolo
   tremolo.process(buffer);
-  buffer.applyGain(juce::Decibels::decibelsToGain(params.gain.get()));
+
+  // apply gain
+  gainSmoother.applyGain(buffer, params.gain);
+  // buffer.applyGain(juce::Decibels::decibelsToGain(params.gain.get()));
 
   bypassTransitionSmoother.mixinWithDryBuffer(buffer);
 }
