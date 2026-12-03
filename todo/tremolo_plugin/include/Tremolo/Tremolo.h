@@ -23,7 +23,7 @@ public:
 
   void process(juce::AudioBuffer<float>& buffer) noexcept {
     updateLfo();
-    DBG(juce::toUnderlyingType(activeLfoWaveForm));
+    // DBG(juce::toUnderlyingType(activeLfoWaveForm));
 
     // for each frame
     int numSamples = buffer.getNumSamples();
