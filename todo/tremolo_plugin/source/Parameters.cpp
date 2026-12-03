@@ -4,9 +4,12 @@ namespace {
 template <typename T>
 T& addParameterToProcessor(juce::AudioProcessor& processor,
                            std::unique_ptr<T> parameter) {
-  T& ref = *parameter;
-  processor.addParameter(parameter.release());
-  return ref;
+  // T& ref = *parameter;
+  // processor.addParameter(parameter.release());
+  // return ref;
+  T* raw = parameter.release();
+  processor.addParameter(raw);
+  return *raw;
 }
 
 juce::AudioParameterFloat& makeRateParameter(juce::AudioProcessor& processor) {
