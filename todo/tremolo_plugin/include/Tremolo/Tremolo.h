@@ -23,6 +23,7 @@ public:
 
   void process(juce::AudioBuffer<float>& buffer) noexcept {
     updateLfo();
+    DBG(juce::toUnderlyingType(activeLfoWaveForm));
 
     // for each frame
     int numSamples = buffer.getNumSamples();
@@ -55,6 +56,8 @@ public:
     for (auto& l : lfos) {
       l.setFrequency(params.rate.get());
     }
+
+    setLfoWaveform(static_cast<LfoWaveform>(params.waveform.getIndex()));
   }
 
   void setLfoWaveform(LfoWaveform wf) {
