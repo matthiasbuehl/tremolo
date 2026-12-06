@@ -17,7 +17,7 @@ public:
   }
 
   void setDryBuffer(juce::AudioBuffer<float>& buffer) {
-    if (!isBypassOn && !isSmoothing())
+    if (!isBypassOn && !isTransitioning())
       return;
 
     // buffer before tremolo processing
@@ -27,7 +27,11 @@ public:
     }
   }
 
-  bool isSmoothing() { return dryGain.isSmoothing(); }
+  bool isTransitioning() { return dryGain.isSmoothing(); }
+
+  void setBypassForced(bool bypass) {
+    dryGain.setCurrentAndTargetValue(bypass ? 1.0f : 0.0f);
+  }
 
   void setBypass(bool bypass = false) {
     if (bypass == isBypassOn)
@@ -44,8 +48,8 @@ public:
     dryGain.setTargetValue(target);
   }
 
-  void mixinWithDryBuffer(juce::AudioBuffer<float>& wetBuffer) {
-    if (!isBypassOn && !isSmoothing())
+  void mixToWetBuffer(juce::AudioBuffer<float>& wetBuffer) {
+    if (!isBypassOn && !isTransitioning())
       return;
 
     int numChannels = wetBuffer.getNumChannels();

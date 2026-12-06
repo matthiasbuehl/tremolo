@@ -34,6 +34,7 @@ public:
   void setStateInformation(const void* data, int sizeInBytes) override;
 
   juce::AudioProcessorParameter* getBypassParameter() const noexcept override;
+  Parameters& getParameterRefs() noexcept { return params; }
 
 private:
   // TODO: add parameters

@@ -42,7 +42,7 @@ juce::AudioParameterChoice& makeWaveformParameter(
   return addParameterToProcessor(
       processor, std::make_unique<juce::AudioParameterChoice>(
                      juce::ParameterID{"waveform", 1}, "waveform",
-                     juce::StringArray{"sine", "triangle"}, 0));
+                     juce::StringArray{"Sine", "Triangle"}, 0));
 }
 
 }  // namespace
@@ -52,7 +52,7 @@ Parameters::Parameters(juce::AudioProcessor& processor)
        // TODO: add parameters to the processor
       rate{makeRateParameter(processor)},
       gain{makeGainParameter(processor)},
-      bypass{makeBypassParameter(processor)},
+      bypassed{makeBypassParameter(processor)},
       waveform{makeWaveformParameter(processor)} {}
 
 }  // namespace tremolo

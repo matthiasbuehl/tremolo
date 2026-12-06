@@ -6,7 +6,7 @@ struct Parameters {
 
   juce::AudioParameterFloat& rate;
   juce::AudioParameterFloat& gain;
-  juce::AudioParameterBool& bypass;
+  juce::AudioParameterBool& bypassed;
   juce::AudioParameterChoice& waveform;
 
   JUCE_DECLARE_NON_COPYABLE(Parameters)

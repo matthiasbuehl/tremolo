@@ -113,12 +113,12 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   // TODO: update parameters
   tremolo.setParameters(params);
 
-  bool bypassOn = params.bypass.get();
+  bool bypassOn = params.bypassed.get();
 
   bypassTransitionSmoother.setBypass(bypassOn);
 
   // TODO: check for bypass
-  if (bypassOn && !bypassTransitionSmoother.isSmoothing()) {
+  if (bypassOn && !bypassTransitionSmoother.isTransitioning()) {
     // we want to bypass and we are done smoothing. nothing to do.
     return;
   }
@@ -133,7 +133,7 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
   // buffer.applyGain(juce::Decibels::decibelsToGain(params.gain.get()));
   gainSmoother.applyGain(buffer, params.gain.get());
 
-  bypassTransitionSmoother.mixinWithDryBuffer(buffer);
+  bypassTransitionSmoother.mixToWetBuffer(buffer);
 }
 
 bool PluginProcessor::hasEditor() const {
@@ -149,23 +149,29 @@ void PluginProcessor::getStateInformation(juce::MemoryBlock& destData) {
   // You should use this method to store your parameters in the memory block.
   // You could do that either as raw data, or use the XML or ValueTree classes
   // as intermediaries to make it easy to save and load complex data.
-  juce::ignoreUnused(destData);
 
-  // TODO: implement state serialization to JSON
+  juce::MemoryOutputStream outputStream{destData, true};
+  JsonSerializer::serialize(params, outputStream);
 }
 
 void PluginProcessor::setStateInformation(const void* data, int sizeInBytes) {
   // You should use this method to restore your parameters from this memory
   // block, whose contents will have been created by the getStateInformation()
   // call.
-  juce::ignoreUnused(data, sizeInBytes);
+  juce::MemoryInputStream inputStream{data, static_cast<size_t>(sizeInBytes),
+                                      false};
+  auto result = JsonSerializer::deserialize(inputStream, params);
+  if (result.failed()) {
+    DBG(result.getErrorMessage());
+  }
 
-  // TODO: implement state deserialization from JSON
+  bypassTransitionSmoother.setBypassForced(params.bypassed);
+  tremolo.setParameters(params);
 }
 
 juce::AudioProcessorParameter* PluginProcessor::getBypassParameter()
     const noexcept {
-  return &params.bypass;
+  return &params.bypassed;
 }
 
 }  // namespace tremolo
