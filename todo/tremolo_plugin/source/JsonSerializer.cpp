@@ -11,8 +11,9 @@ struct SerializableParameters {
   template <typename Archive, typename T>
   static void serialise(Archive& archive, T& t) {
     using namespace juce;
-    archive(named("pluginName", TREMOLO_PLUGIN_NAME),
-            named("modulationRateHz", t.rate), named("bypassed", t.bypassed),
+    juce::String pluginName{TREMOLO_PLUGIN_NAME};
+    archive(named("pluginName", pluginName), named("modulationRateHz", t.rate),
+            named("bypassed", t.bypassed),
             named("modulationWaveform", t.waveform));
   }
 };
@@ -24,13 +25,6 @@ SerializableParameters from(const Parameters& params) {
       .gain = params.gain.get(),
       .waveform = params.waveform.getCurrentChoiceName()};
 }
-
-// Parameters to(Parameters& params, const SerializableParameters& sparams) {
-//   params.bypass = sparams.bypass;
-//   params.rate = sparams.rate;
-//   params.gain = sparams.gain;
-//   params.waveform = juce::AudioParameterChoice {}
-// }
 }  // namespace
 void JsonSerializer::serialize(const Parameters& parameters,
                                juce::OutputStream& output) {
@@ -51,10 +45,31 @@ void JsonSerializer::serialize(const Parameters& parameters,
 
 juce::Result JsonSerializer::deserialize(juce::InputStream& input,
                                          Parameters& parameters) {
-  juce::ignoreUnused(input, parameters);
+  juce::var parsedParams;
+  auto result =
+      juce::JSON::parse(input.readEntireStreamAsString(), parsedParams);
 
-  // TODO: deserialize parameters from the JSON input stream
+  if (result.failed()) {
+    return result;
+  }
 
-  return juce::Result::fail("not implemented");
+  auto sparams = juce::FromVar::convert<SerializableParameters>(parsedParams);
+
+  if (!sparams.has_value()) {
+    return juce::Result::fail("can't parse");
+  }
+
+  const auto modulationWaveformIndex =
+      parameters.waveform.choices.indexOf(sparams->waveform);
+  if (modulationWaveformIndex < 0) {
+    return juce::Result::fail("invalid waveform");
+  }
+
+  parameters.bypassed = sparams->bypassed;
+  parameters.gain = sparams->gain;
+  parameters.rate = sparams->rate;
+  parameters.waveform = modulationWaveformIndex;
+
+  return juce::Result::ok();
 }
 }  // namespace tremolo
