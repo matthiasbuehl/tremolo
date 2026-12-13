@@ -58,6 +58,7 @@ public:
     }
 
     setLfoWaveform(static_cast<LfoWaveform>(params.waveform.getIndex()));
+    modulation_depth = params.modulationDepth.get();
   }
 
   void setLfoWaveform(LfoWaveform wf) {
@@ -76,7 +77,7 @@ public:
   }
 
 private:
-  static constexpr float modulation_depth = 0.4f;
+  float modulation_depth{0.4f};
 
   juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> blendFactor{
       0.f};

@@ -15,6 +15,7 @@ TEST(JsonSerializer, SerializeToString) {
   "__version__": 1,
   "pluginName": "MBTrem",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.4,
   "bypassed": true,
   "modulationWaveform": "Triangle"
 })";
@@ -35,6 +36,7 @@ TEST(JsonSerializer, DeserializeFromString) {
   "__version__": 1,
   "pluginName": "MBTrem",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.4,
   "bypassed": true,
   "modulationWaveform": "Triangle"
 })";
@@ -62,6 +64,7 @@ TEST(JsonSerializer, DontUpdateParametersWhenWaveformNameIsInvalid) {
   "__version__": 1,
   "pluginName": "MBTrem",
   "modulationRateHz": 10.0,
+  "modulationDepth": 0.4,
   "bypassed": true,
   "modulationWaveform": "Foo"
 })";

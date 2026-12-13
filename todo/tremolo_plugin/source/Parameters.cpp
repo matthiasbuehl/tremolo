@@ -31,6 +31,18 @@ juce::AudioParameterFloat& makeGainParameter(juce::AudioProcessor& processor) {
   );
 }
 
+juce::AudioParameterFloat& makeModulationDepthParameter(
+    juce::AudioProcessor& processor) {
+  return addParameterToProcessor(
+      processor,
+      std::make_unique<juce::AudioParameterFloat>(
+          juce::ParameterID{"modulationDepth", 1}, "Modulation Depth",
+          juce::NormalisableRange<float>{0.0f, 1.0f, 0.01f}, 0.4f,
+          juce::AudioParameterFloatAttributes{}.withLabel("d"))
+
+  );
+}
+
 juce::AudioParameterBool& makeBypassParameter(juce::AudioProcessor& processor) {
   return addParameterToProcessor(
       processor, std::make_unique<juce::AudioParameterBool>(
@@ -52,7 +64,8 @@ Parameters::Parameters(juce::AudioProcessor& processor)
        // TODO: add parameters to the processor
       rate{makeRateParameter(processor)},
       gain{makeGainParameter(processor)},
-      bypassed{makeBypassParameter(processor)},
-      waveform{makeWaveformParameter(processor)} {}
+      modulationDepth{makeModulationDepthParameter(processor)},
+      waveform{makeWaveformParameter(processor)},
+      bypassed{makeBypassParameter(processor)} {}
 
 }  // namespace tremolo

@@ -4,6 +4,7 @@ struct SerializableParameters {
   bool bypassed;
   float rate;
   float gain;
+  float modulationDepth;
   juce::String waveform;
 
   static constexpr auto marshallingVersion = 1;
@@ -13,6 +14,7 @@ struct SerializableParameters {
     using namespace juce;
     juce::String pluginName{TREMOLO_PLUGIN_NAME};
     archive(named("pluginName", pluginName), named("modulationRateHz", t.rate),
+            named("modulationDepth", t.modulationDepth),
             named("bypassed", t.bypassed),
             named("modulationWaveform", t.waveform));
   }
@@ -23,6 +25,7 @@ SerializableParameters from(const Parameters& params) {
       .bypassed = params.bypassed.get(),
       .rate = params.rate.get(),
       .gain = params.gain.get(),
+      .modulationDepth = params.modulationDepth.get(),
       .waveform = params.waveform.getCurrentChoiceName()};
 }
 }  // namespace
@@ -68,6 +71,7 @@ juce::Result JsonSerializer::deserialize(juce::InputStream& input,
   parameters.bypassed = sparams->bypassed;
   parameters.gain = sparams->gain;
   parameters.rate = sparams->rate;
+  parameters.modulationDepth = sparams->modulationDepth;
   parameters.waveform = modulationWaveformIndex;
 
   return juce::Result::ok();
