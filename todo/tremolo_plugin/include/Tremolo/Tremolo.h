@@ -19,6 +19,8 @@ public:
 
     blendFactor.reset(sampleRate, 0.5f);
     blendFactor.setCurrentAndTargetValue(0.0f);
+
+    depthSmoother.prepare(sampleRate, 0.1f, defaultModulationDepth);
   }
 
   void process(juce::AudioBuffer<float>& buffer) noexcept {
@@ -35,7 +37,8 @@ public:
 
       // TODO: calculate the modulation value
       auto unipolar_lfo = (lfo_value + 1) * 0.5f;
-      auto modulation_value = 1.0f - modulation_depth * (1 - unipolar_lfo);
+      auto modulationDepth = depthSmoother.getValue(modulation_depth);
+      auto modulation_value = 1.0f - modulationDepth * (1 - unipolar_lfo);
 
       // for each channel sample in the frame
       for (int channelIndex = 0; channelIndex < numChannels; ++channelIndex) {
@@ -74,10 +77,13 @@ public:
     }
 
     blendFactor.setCurrentAndTargetValue(0.0f);
+    depthSmoother.reset(defaultModulationDepth);
   }
 
 private:
-  float modulation_depth{0.4f};
+  const float defaultModulationDepth{0.4f};
+  float modulation_depth{defaultModulationDepth};
+  ParameterSmoother depthSmoother{};
 
   juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> blendFactor{
       0.f};
