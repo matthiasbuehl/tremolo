@@ -83,7 +83,7 @@ public:
 private:
   const float defaultModulationDepth{0.4f};
   float modulation_depth{defaultModulationDepth};
-  ParameterSmoother depthSmoother{};
+  ParameterSmoother<float> depthSmoother{};
 
   juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> blendFactor{
       0.f};

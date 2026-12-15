@@ -1,20 +1,19 @@
 #pragma once
 
 namespace tremolo {
+template <typename T>
 class ParameterSmoother {
 public:
-  void prepare(double sampleRate,
-               double smoothTime,
-               float defaultValue) noexcept {
+  void prepare(double sampleRate, double smoothTime, T defaultValue) noexcept {
     smoothValue.reset(sampleRate, smoothTime);
     smoothValue.setCurrentAndTargetValue(defaultValue);
   }
 
-  void reset(float defaultValue) noexcept {
+  void reset(T defaultValue) noexcept {
     smoothValue.setCurrentAndTargetValue(defaultValue);
   }
 
-  float getValue(float targetValue) noexcept {
+  T getValue(T targetValue) noexcept {
     if (!juce::approximatelyEqual(smoothValue.getTargetValue(), targetValue)) {
       smoothValue.setTargetValue(targetValue);
     }
@@ -23,7 +22,7 @@ public:
   }
 
 private:
-  juce::LinearSmoothedValue<float> smoothValue{};
+  juce::LinearSmoothedValue<T> smoothValue{};
 };
 
 }  // namespace tremolo
