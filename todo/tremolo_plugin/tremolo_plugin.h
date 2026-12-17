@@ -43,5 +43,6 @@ END_JUCE_MODULE_DECLARATION
 #include "include/Tremolo/ParameterSmoother.h"
 #include "include/Tremolo/Tremolo.h"
 #include "include/Tremolo/BypassTransitionSmoother.h"
+#include "include/Tremolo/LfoVisualizer.h"
 #include "include/Tremolo/PluginProcessor.h"
 #include "include/Tremolo/PluginEditor.h"
