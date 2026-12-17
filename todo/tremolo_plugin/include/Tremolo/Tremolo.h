@@ -7,6 +7,12 @@ public:
 
   Tremolo() {}
 
+  static float triangle(float phase) {
+    float phiOverTwoPi = (phase + juce::MathConstants<float>::pi) /
+                         (juce::MathConstants<float>::pi * 2);
+    return 4.f * std::abs(phiOverTwoPi - std::floor(phiOverTwoPi + 0.5f)) - 1.f;
+  }
+
   void prepare(double sampleRate, int expectedMaxFramesPerBlock) {
     juce::dsp::ProcessSpec spec{.sampleRate = sampleRate,
                                 .maximumBlockSize = static_cast<juce::uint32>(
@@ -96,12 +102,6 @@ private:
 
   LfoWaveform activeLfoWaveForm = LfoWaveform::sine;
   LfoWaveform nextLfoWaveForm = activeLfoWaveForm;
-
-  static float triangle(float phase) {
-    float phiOverTwoPi = (phase + juce::MathConstants<float>::pi) /
-                         (juce::MathConstants<float>::pi * 2);
-    return 4.f * std::abs(phiOverTwoPi - std::floor(phiOverTwoPi + 0.5f)) - 1.f;
-  }
 
   void updateLfo() {
     if (activeLfoWaveForm != nextLfoWaveForm && !blendFactor.isSmoothing()) {
