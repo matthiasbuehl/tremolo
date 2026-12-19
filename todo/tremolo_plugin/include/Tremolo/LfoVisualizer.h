@@ -55,7 +55,7 @@ private:
   void drawViz() {
     const float halfStrokeWidth = strokeWidth / 2;
     sine.clear();
-    sine.startNewSubPath({0 - halfStrokeWidth, calcWave(0)});
+    sine.startNewSubPath({0 - halfStrokeWidth, calcWave(0 - halfStrokeWidth)});
 
     for (int x = 0; x < getWidth() - 1; ++x) {
       sine.lineTo(static_cast<float>(x), calcWave(static_cast<float>(x)));
