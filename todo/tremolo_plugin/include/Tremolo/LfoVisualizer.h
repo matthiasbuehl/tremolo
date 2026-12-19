@@ -3,13 +3,20 @@ class LfoVisualizer : public juce::Component {
 public:
   enum class Waveform : size_t { Sine, Triangle, Count };
 
-  void SetWaveform(Waveform w) { currentWaveform = w; }
+  void setWaveform(Waveform w) { currentWaveform = w; }
+
+  void setStrokeWidth(float w) {
+    strokeWidth = w;
+    drawViz();
+    repaint();
+  }
+
+  float getStrokeWidth() { return strokeWidth; }
 
 private:
-  const float strokeWidth = 4.0f;
-  const float halfStrokeWidth = strokeWidth / 2;
+  float strokeWidth = 10.0f;
 
-  Waveform currentWaveform{Waveform::Triangle};
+  Waveform currentWaveform{Waveform::Sine};
 
   juce::Path sine{};
 
@@ -25,7 +32,7 @@ private:
   }
 
   float calcSine(float x) {
-    const float halfHeight = getHeight() / 2;
+    const float halfHeight = static_cast<float>(getHeight()) / 2.0f;
     const auto amplitude = halfHeight - strokeWidth / 2;
 
     float omega = 0.1f;
@@ -34,8 +41,8 @@ private:
   }
 
   float calcTriangle(float phase) {
-    int amplitude = 30;
-    return amplitude * Tremolo::triangle(0.1 * phase) + 2 * amplitude;
+    float amplitude = 30.f;
+    return amplitude * Tremolo::triangle(0.1f * phase) + 2.0f * amplitude;
   }
 
   void paint(juce::Graphics& g) override {
@@ -43,13 +50,19 @@ private:
     g.strokePath(sine, juce::PathStrokeType(strokeWidth));
   }
 
-  void resized() override {
-    sine.clear();
-    sine.startNewSubPath({0, calcWave(0)});
+  void resized() override { drawViz(); }
 
-    for (int x = 0 - halfStrokeWidth; x < getWidth() + halfStrokeWidth; ++x) {
+  void drawViz() {
+    const float halfStrokeWidth = strokeWidth / 2;
+    sine.clear();
+    sine.startNewSubPath({0 - halfStrokeWidth, calcWave(0)});
+
+    for (int x = 0; x < getWidth() - 1; ++x) {
       sine.lineTo(static_cast<float>(x), calcWave(static_cast<float>(x)));
     }
+
+    const auto lastX = static_cast<float>(getWidth() - 1) + halfStrokeWidth;
+    sine.lineTo(static_cast<float>(lastX), calcWave(static_cast<float>(lastX)));
   }
 };
 }  // namespace tremolo

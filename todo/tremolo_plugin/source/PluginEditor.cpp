@@ -10,18 +10,19 @@ PluginEditor::PluginEditor(PluginProcessor& p) : AudioProcessorEditor(&p) {
   addAndMakeVisible(logo);
   addAndMakeVisible(rateSlider);
   addAndMakeVisible(lfoVisualizer);
+  addAndMakeVisible(lfoCurveWidthSlider);
 
   // Make sure that before the constructor has finished, you've set the
   // editor's size to whatever you need it to be.
-  setSize(540, 270);
+  setSize(540, 300);
 }
 
 void PluginEditor::resized() {
   const auto bounds = getLocalBounds();
-  // DBG(bounds.toString());
 
-  background.setBounds(bounds);
-
+  auto backgroundBounds = bounds;
+  backgroundBounds.removeFromBottom(30);
+  background.setBounds(backgroundBounds);
   logo.setBounds({16, 16, 105, 24});
 
   auto rateSliderBounds = bounds;
@@ -37,10 +38,15 @@ void PluginEditor::resized() {
   rateSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
   rateSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::NoTextBox,
                              false, 0, 0);
-  rateSlider.onValueChange = [this]() {
-    DBG("value: " << this->rateSlider.getValue());
-  };
 
   lfoVisualizer.setBounds(18, 149, 504, 92);
+
+  lfoCurveWidthSlider.setBounds(16, 270, bounds.getWidth() / 2, 30);
+  lfoCurveWidthSlider.setRange(0, 10, 1);
+  lfoCurveWidthSlider.onValueChange = [this]() {
+    lfoVisualizer.setStrokeWidth(
+        static_cast<float>(lfoCurveWidthSlider.getValue()));
+  };
+  lfoCurveWidthSlider.setValue(lfoVisualizer.getStrokeWidth());
 }
 }  // namespace tremolo
