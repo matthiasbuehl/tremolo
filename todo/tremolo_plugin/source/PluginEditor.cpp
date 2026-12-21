@@ -1,7 +1,5 @@
 namespace tremolo {
-PluginEditor::PluginEditor(PluginProcessor& p)
-    : AudioProcessorEditor(&p),
-      rateListener(p.getParameterRefs().rate, rateSlider) {
+PluginEditor::PluginEditor(PluginProcessor& p) : AudioProcessorEditor(&p) {
   background.setImage(juce::ImageCache::getFromMemory(
       assets::Background_png, assets::Background_pngSize));
 
