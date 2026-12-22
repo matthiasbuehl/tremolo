@@ -13,6 +13,7 @@ private:
   juce::Slider rateSlider;
   juce::Slider lfoCurveWidthSlider;
   LfoVisualizer lfoVisualizer;
+  juce::SliderParameterAttachment rateAttachment;
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginEditor)
 };
 }  // namespace tremolo

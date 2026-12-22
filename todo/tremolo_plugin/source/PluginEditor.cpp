@@ -1,5 +1,7 @@
 namespace tremolo {
-PluginEditor::PluginEditor(PluginProcessor& p) : AudioProcessorEditor(&p) {
+PluginEditor::PluginEditor(PluginProcessor& p)
+    : AudioProcessorEditor(&p),
+      rateAttachment{p.getParameterRefs().rate, rateSlider} {
   background.setImage(juce::ImageCache::getFromMemory(
       assets::Background_png, assets::Background_pngSize));
 
@@ -34,7 +36,7 @@ void PluginEditor::resized() {
 
   rateSlider.setPopupDisplayEnabled(true, true, this);
   rateSlider.setTextValueSuffix(" Hz");
-  rateSlider.setRange(0.0, 30.0, 0.5);
+  // rateSlider.setRange(0.0, 30.0, 0.5);
   rateSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
   rateSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::NoTextBox,
                              false, 0, 0);
