@@ -1,7 +1,8 @@
 namespace tremolo {
 PluginEditor::PluginEditor(PluginProcessor& p)
     : AudioProcessorEditor(&p),
-      rateAttachment{p.getParameterRefs().rate, rateSlider} {
+      rateAttachment{p.getParameterRefs().rate, rateSlider},
+      depthAttachment{p.getParameterRefs().modulationDepth, depthSlider} {
   background.setImage(juce::ImageCache::getFromMemory(
       assets::Background_png, assets::Background_pngSize));
 
@@ -11,6 +12,7 @@ PluginEditor::PluginEditor(PluginProcessor& p)
   addAndMakeVisible(background);
   addAndMakeVisible(logo);
   addAndMakeVisible(rateSlider);
+  addAndMakeVisible(depthSlider);
   addAndMakeVisible(lfoVisualizer);
   addAndMakeVisible(lfoCurveWidthSlider);
 
@@ -27,11 +29,12 @@ void PluginEditor::resized() {
   background.setBounds(backgroundBounds);
   logo.setBounds({16, 16, 105, 24});
 
-  auto rateSliderBounds = bounds;
-  rateSliderBounds.removeFromTop(40);
-  rateSliderBounds.removeFromBottom(150);
-  rateSliderBounds.removeFromLeft(230);
-  rateSliderBounds.removeFromRight(230);
+  auto sliderBounds = bounds;
+  sliderBounds.removeFromTop(40);
+  sliderBounds.removeFromBottom(150);
+
+  auto rateSliderBounds =
+      sliderBounds.removeFromLeft(sliderBounds.getWidth() / 2);
   rateSlider.setBounds(rateSliderBounds);
 
   rateSlider.setPopupDisplayEnabled(true, true, this);
@@ -40,6 +43,14 @@ void PluginEditor::resized() {
   rateSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
   rateSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::NoTextBox,
                              false, 0, 0);
+
+  auto depthSliderBounds = sliderBounds;
+  depthSlider.setBounds(depthSliderBounds);
+
+  depthSlider.setPopupDisplayEnabled(true, true, this);
+  depthSlider.setSliderStyle(juce::Slider::SliderStyle::Rotary);
+  depthSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::NoTextBox,
+                              false, 0, 0);
 
   lfoVisualizer.setBounds(18, 149, 504, 92);
 
